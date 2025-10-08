@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math CBT Practice (MVP)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 95%;
+      max-width: 600px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .question {
+      margin: 20px 0;
+    }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .options input {
+      margin-right: 10px;
+    }
+    .options label:hover {
+      background: #f0f0f0;
+    }
+    #timer {
+      font-weight: bold;
+      color: #d9534f;
+      text-align: right;
+    }
+    button {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #result {
+      text-align: center;
+      font-size: 18px;
+      margin-top: 20px;
+      padding: 10px;
+      background: #eafbea;
+      border: 1px solid #a5d6a7;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Math CBT Practice</h1>
+    <div id="setup">
+      <label>Choose Topic:</label>
+      <select id="topic">
+        <option value="algebra">Algebra</option>
+        <option value="geometry">Geometry</option>
+      </select>
+      <br><br>
+      <label>Number of Questions:</label>
+      <input type="number" id="numQuestions" min="1" max="5" value="3">
+      <br><br>
+      <label>Set Timer (minutes):</label>
+      <input type="number" id="timeLimit" min="1" max="30" value="5">
+      <br><br>
+      <button onclick="startTest()">Start Test</button>
+    </div>
+
+    <div id="testArea" style="display:none;">
+      <div id="timer"></div>
+      <div id="questions"></div>
+      <button onclick="submitTest()">Submit</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Sample Question Bank
+    const questions = {
+      algebra: [
+        { q: "Solve: 2x + 3 = 7. Find x.", options: ["1", "2", "3", "4"], answer: "2" },
+        { q: "Expand: (x + 2)(x + 3)", options: ["x² + 5x + 6", "x² + 6", "x² + 2x + 3", "x² + 3x + 2"], answer: "x² + 5x + 6" },
+        { q: "If y = 2x, find y when x = 4.", options: ["4", "6", "8", "10"], answer: "8" }
+      ],
+      geometry: [
+        { q: "The sum of angles in a triangle is:", options: ["90°", "120°", "180°", "360°"], answer: "180°" },
+        { q: "A square has all sides equal. True or False?", options: ["True", "False"], answer: "True" },
+        { q: "How many sides does a hexagon have?", options: ["5", "6", "7", "8"], answer: "6" }
+      ]
+    };
+
+    let timerInterval;
+    let timeRemaining;
+    let selectedAnswers = [];
+
+    function startTest() {
+      const topic = document.getElementById("topic").value;
+      const numQuestions = parseInt(document.getElementById("numQuestions").value);
+      const timeLimit = parseInt(document.getElementById("timeLimit").value);
+
+      // Pick random questions
+      const selected = questions[topic]
+        .sort(() => 0.5 - Math.random())
+        .slice(0, numQuestions);
+
+      const questionContainer = document.getElementById("questions");
+      questionContainer.innerHTML = "";
+
+      selected.forEach((q, index) => {
+        const div = document.createElement("div");
+        div.classList.add("question");
+        div.innerHTML = `<p><b>Q${index + 1}:</b> ${q.q}</p>`;
+        const optionsDiv = document.createElement("div");
+        optionsDiv.classList.add("options");
+
+        q.options.forEach(opt => {
+          optionsDiv.innerHTML += `
+            <label>
+              <input type="radio" name="q${index}" value="${opt}"> ${opt}
+            </label>`;
+        });
+
+        div.appendChild(optionsDiv);
+        questionContainer.appendChild(div);
+      });
+
+      document.getElementById("setup").style.display = "none";
+      document.getElementById("testArea").style.display = "block";
+
+      // Timer
+      timeRemaining = timeLimit * 60;
+      updateTimer();
+      timerInterval = setInterval(updateTimer, 1000);
+
+      // Save selected set for marking
+      selectedAnswers = selected;
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      document.getElementById("timer").textContent = `Time Left: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+      if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        submitTest();
+      }
+      timeRemaining--;
+    }
+
+    function submitTest() {
+      clearInterval(timerInterval);
+      let score = 0;
+      selectedAnswers.forEach((q, index) => {
+        const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selectedOption && selectedOption.value === q.answer) {
+          score++;
+        }
+      });
+
+      document.getElementById("testArea").style.display = "none";
+      document.getElementById("result").innerHTML = `You scored <b>${score}/${selectedAnswers.length}</b>`;
+    }
+  </script>
+</body>
+</html>
